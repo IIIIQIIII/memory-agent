@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Agent - Dynamic Memory Management for AI Coding Agents</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0e17'/><text x='16' y='22' font-family='Arial,sans-serif' font-weight='800' font-size='16' fill='%2300d4aa' text-anchor='middle'>MA</text></svg>">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #131926;
+    --surface2: #1a2236;
+    --border: #2a3650;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --text: #e4e8f1;
+    --text2: #8892a8;
+    --glow: rgba(108, 99, 255, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== Header / Navbar ===== */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 2rem;
+    background: rgba(10, 14, 23, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .navbar-logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+
+  .navbar-links {
+    display: flex;
+    gap: 1.8rem;
+    list-style: none;
+  }
+
+  .navbar-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+    transition: color 0.3s;
+  }
+
+  .navbar-links a:hover {
+    color: var(--accent2);
+  }
+
+  .navbar-cta {
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    color: var(--accent) !important;
+    font-weight: 600;
+    transition: all 0.3s !important;
+  }
+
+  .navbar-cta:hover {
+    background: rgba(108,99,255,0.15) !important;
+    color: var(--text) !important;
+  }
+
+  @media (max-width: 600px) {
+    .navbar-links { gap: 1rem; }
+    .navbar-links a { font-size: 0.7rem; }
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    padding: 5rem 2rem 2rem;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(108,99,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 80%, rgba(0,212,170,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text2);
+    max-width: 640px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero .tagline {
+    display: inline-block;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--accent2);
+    margin-bottom: 2rem;
+    background: rgba(0,212,170,0.05);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    animation: bounce 2s infinite;
+    color: var(--text2);
+    font-size: 0.85rem;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+
+  /* ===== Sections ===== */
+  section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  .section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .section-desc {
+    color: var(--text2);
+    margin-bottom: 2.5rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* ===== Problem Section ===== */
+  .problem-chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0;
+  }
+
+  .problem-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    font-size: 0.9rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .problem-step:hover {
+    border-color: var(--accent3);
+    box-shadow: 0 0 20px rgba(255,107,107,0.15);
+  }
+
+  .problem-arrow {
+    color: var(--accent3);
+    font-size: 1.4rem;
+    font-weight: bold;
+  }
+
+  /* ===== Flow Diagram ===== */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .flow-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem 2rem;
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+    transition: all 0.4s;
+  }
+
+  .flow-node:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px var(--glow);
+    transform: translateY(-2px);
+  }
+
+  .flow-node h3 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .flow-node p {
+    font-size: 0.85rem;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .flow-connector {
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    position: relative;
+  }
+
+  .flow-connector::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--accent2);
+  }
+
+  .node-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .badge-user { background: rgba(108,99,255,0.15); color: var(--accent); }
+  .badge-agent { background: rgba(0,212,170,0.15); color: var(--accent2); }
+  .badge-output { background: rgba(255,107,107,0.15); color: var(--accent3); }
+
+  /* ===== Interactive Demo ===== */
+  .demo-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .demo-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.2rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .demo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .demo-dot.r { background: #ff5f57; }
+  .demo-dot.y { background: #ffbd2e; }
+  .demo-dot.g { background: #28c840; }
+
+  .demo-header span {
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+
+  .demo-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 420px;
+  }
+
+  @media (max-width: 768px) {
+    .demo-body { grid-template-columns: 1fr; }
+  }
+
+  .demo-panel {
+    padding: 1.2rem;
+    position: relative;
+  }
+
+  .demo-panel:first-child {
+    border-right: 1px solid var(--border);
+  }
+
+  .demo-panel-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text2);
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .memory-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-bottom: 0.3rem;
+    transition: all 0.5s;
+    position: relative;
+  }
+
+  .memory-line .line-num {
+    color: var(--text2);
+    min-width: 20px;
+    text-align: right;
+    font-size: 0.7rem;
+    padding-top: 2px;
+    user-select: none;
+  }
+
+  .memory-line.keep { background: rgba(0,212,170,0.08); border-left: 2px solid var(--accent2); }
+  .memory-line.compress { background: rgba(108,99,255,0.08); border-left: 2px solid var(--accent); }
+  .memory-line.delete { background: rgba(255,107,107,0.08); border-left: 2px solid var(--accent3); text-decoration: line-through; opacity: 0.6; }
+  .memory-line.neutral { background: transparent; border-left: 2px solid var(--border); }
+
+  .demo-controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .demo-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .demo-btn:hover {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.1);
+  }
+
+  .demo-btn.active {
+    border-color: var(--accent2);
+    background: rgba(0,212,170,0.1);
+    color: var(--accent2);
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .stat-val.green { color: var(--accent2); }
+  .stat-val.purple { color: var(--accent); }
+  .stat-val.red { color: var(--accent3); }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== Comparison ===== */
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  @media (max-width: 768px) {
+    .comparison { grid-template-columns: 1fr; }
+  }
+
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+  }
+
+  .compare-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  .compare-card.old {
+    border-top: 3px solid var(--accent3);
+  }
+
+  .compare-card.new {
+    border-top: 3px solid var(--accent2);
+  }
+
+  .compare-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .compare-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .compare-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.7rem;
+  }
+
+  .icon-bad { background: rgba(255,107,107,0.15); color: var(--accent3); }
+  .icon-good { background: rgba(0,212,170,0.15); color: var(--accent2); }
+
+  /* ===== Key Insight ===== */
+  .insight-box {
+    background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(0,212,170,0.08));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    margin: 3rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .insight-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at center, rgba(108,99,255,0.05), transparent 50%);
+    animation: rotate 20s linear infinite;
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .insight-box blockquote {
+    font-size: 1.2rem;
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+    font-style: italic;
+  }
+
+  .insight-box blockquote strong {
+    color: var(--accent2);
+    font-style: normal;
+  }
+
+  /* ===== Timeline ===== */
+  .timeline {
+    position: relative;
+    padding: 1rem 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    padding-left: 0;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    width: 50px;
+    min-width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+
+  .timeline-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    flex: 1;
+  }
+
+  .timeline-content h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .timeline-content p {
+    font-size: 0.8rem;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text2);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== Progress Bar ===== */
+  .progress-wrap {
+    margin: 1.5rem 0;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .progress-fill.green { background: linear-gradient(90deg, var(--accent2), #00f5c8); }
+  .progress-fill.red { background: linear-gradient(90deg, var(--accent3), #ff9999); }
+
+  /* ===== Log Output ===== */
+  .log-output {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 1rem;
+  }
+
+  .log-line { color: var(--text2); }
+  .log-line .cmd { color: var(--accent2); }
+  .log-line .info { color: var(--accent); }
+  .log-line .warn { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<!-- ===== Header / Navbar ===== -->
+<nav class="navbar">
+  <a href="#" class="navbar-logo">Memory Agent</a>
+  <ul class="navbar-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#comparison">Compare</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="https://github.com/IIIIQIIII/memory-agent" class="navbar-cta">GitHub</a></li>
+  </ul>
+</nav>
+
+<!-- ===== Hero ===== -->
+<div class="hero">
+  <div class="tagline">Agent-Driven CRUD Memory Management</div>
+  <h1>Memory Agent</h1>
+  <p class="subtitle">
+    Let coding agents manage their own memory using what they do best &mdash; editing files.<br>
+    A dynamic, controllable, and reversible approach to context management.
+  </p>
+  <div class="scroll-hint">Scroll to explore</div>
+</div>
+
+<!-- ===== Problem ===== -->
+<section id="problem">
+  <h2 class="section-title">The Problem</h2>
+  <p class="section-desc">As development progresses, conversation history keeps growing and agent performance degrades.</p>
+  <div class="problem-chain">
+    <div class="problem-step">Add Features</div>
+    <span class="problem-arrow">&#10132;</span>
+    <div class="problem-step">History Bloats</div>
+    <span class="problem-arrow">&#10132;</span>
+    <div class="problem-step">Context Fills Up</div>
+    <span class="problem-arrow">&#10132;</span>
+    <div class="problem-step" style="border-color: var(--accent3); color: var(--accent3);">Agent Degrades</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Context Window Usage</span><span id="ctx-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill red" id="ctx-bar" style="width:0%"></div></div>
+  </div>
+</section>
+
+<!-- ===== Solution Flow ===== -->
+<section id="solution">
+  <h2 class="section-title">The Solution</h2>
+  <p class="section-desc">Memory Agent performs intelligent CRUD on the memory file before each task, keeping context lean and relevant.</p>
+
+  <div class="flow">
+    <div class="flow-node" data-step="1">
+      <h3><span class="node-badge badge-user">User</span> Next Task</h3>
+      <p>User submits the next development task, e.g. "Add rate limiting to the API"</p>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-node" data-step="2">
+      <h3><span class="node-badge badge-agent">Agent</span> Memory Agent</h3>
+      <p>1. Analyze task requirements &rarr; 2. Scan memory file &rarr; 3. Execute CRUD operations</p>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-node" data-step="3">
+      <h3><span class="node-badge badge-output">Output</span> Refined Memory File</h3>
+      <p>1200 lines &rarr; 500 lines | Keep critical info, compress redundancy, delete outdated content</p>
+    </div>
+    <div class="flow-connector"></div>
+    <div class="flow-node" data-step="4">
+      <h3><span class="node-badge badge-agent">Agent</span> Coding Agent</h3>
+      <p>Uses the refined memory file as context to efficiently execute the development task</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Interactive Demo ===== -->
+<section id="demo">
+  <h2 class="section-title">Interactive Demo</h2>
+  <p class="section-desc">Select a task scenario to see how Memory Agent intelligently processes the memory file.</p>
+
+  <div class="demo-container">
+    <div class="demo-header">
+      <div class="demo-dot r"></div>
+      <div class="demo-dot y"></div>
+      <div class="demo-dot g"></div>
+      <span>memory-agent --process</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-panel">
+        <div class="demo-panel-title">Task Selection</div>
+        <div class="demo-controls">
+          <button class="demo-btn active" onclick="loadScenario(0)">Auth</button>
+          <button class="demo-btn" onclick="loadScenario(1)">API</button>
+          <button class="demo-btn" onclick="loadScenario(2)">UI</button>
+        </div>
+        <div class="demo-panel-title" style="margin-top:0.5rem">Memory File (Before)</div>
+        <div id="memory-before"></div>
+        <div class="stats-bar">
+          <div class="stat"><div class="stat-val" id="stat-before">12</div><div class="stat-label">Lines</div></div>
+          <div class="stat"><div class="stat-val green" id="stat-keep">0</div><div class="stat-label">Keep</div></div>
+          <div class="stat"><div class="stat-val purple" id="stat-compress">0</div><div class="stat-label">Compress</div></div>
+          <div class="stat"><div class="stat-val red" id="stat-delete">0</div><div class="stat-label">Delete</div></div>
+        </div>
+      </div>
+      <div class="demo-panel">
+        <div class="demo-panel-title">Agent Log</div>
+        <div class="log-output" id="agent-log"></div>
+        <div class="demo-panel-title" style="margin-top:1rem">Memory File (After)</div>
+        <div id="memory-after"></div>
+        <div class="stats-bar">
+          <div class="stat"><div class="stat-val green" id="stat-after">0</div><div class="stat-label">Lines</div></div>
+          <div class="stat"><div class="stat-val green" id="stat-saved">0%</div><div class="stat-label">Saved</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Comparison ===== -->
+<section id="comparison">
+  <h2 class="section-title">Summary vs Memory Agent</h2>
+  <p class="section-desc">Why agent-driven CRUD outperforms traditional summarization.</p>
+
+  <div class="comparison">
+    <div class="compare-card old">
+      <h3 style="color: var(--accent3)">Summary Method</h3>
+      <div class="compare-item"><span class="compare-icon icon-bad">&#10007;</span><span>Generalized summaries lose critical details</span></div>
+      <div class="compare-item"><span class="compare-icon icon-bad">&#10007;</span><span>Static compression, cannot adapt to tasks</span></div>
+      <div class="compare-item"><span class="compare-icon icon-bad">&#10007;</span><span>Irreversible &mdash; original information is lost</span></div>
+      <div class="compare-item"><span class="compare-icon icon-bad">&#10007;</span><span>Coarse-grained, one-size-fits-all</span></div>
+      <div class="compare-item"><span class="compare-icon icon-bad">&#10007;</span><span>Requires custom tool integration</span></div>
+    </div>
+    <div class="compare-card new">
+      <h3 style="color: var(--accent2)">Memory Agent CRUD</h3>
+      <div class="compare-item"><span class="compare-icon icon-good">&#10003;</span><span>Preserves original critical information</span></div>
+      <div class="compare-item"><span class="compare-icon icon-good">&#10003;</span><span>Dynamically adapts based on the next task</span></div>
+      <div class="compare-item"><span class="compare-icon icon-good">&#10003;</span><span>Fully reversible &mdash; original file is kept</span></div>
+      <div class="compare-item"><span class="compare-icon icon-good">&#10003;</span><span>Fine-grained, line-level CRUD operations</span></div>
+      <div class="compare-item"><span class="compare-icon icon-good">&#10003;</span><span>Reuses the agent's existing file-editing abilities</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Key Insight ===== -->
+<section>
+  <div class="insight-box">
+    <blockquote>
+      "No new abstraction layers &mdash; it reuses the ability coding agents already excel at: <strong>editing files</strong>.<br>
+      The agent manages its own memory using the skills it already has.<br>
+      It is, in essence, an agent's <strong>self-editing</strong>."
+    </blockquote>
+  </div>
+</section>
+
+<!-- ===== How It Works ===== -->
+<section id="how-it-works">
+  <h2 class="section-title">How It Works</h2>
+  <p class="section-desc">Four key steps in the Memory Agent workflow.</p>
+
+  <div class="timeline">
+    <div class="timeline-item" data-anim>
+      <div class="timeline-dot">1</div>
+      <div class="timeline-content">
+        <h4>Analyze Next Task</h4>
+        <p>The Memory Agent receives the user's next task and identifies the context and dependencies it requires.</p>
+      </div>
+    </div>
+    <div class="timeline-item" data-anim>
+      <div class="timeline-dot">2</div>
+      <div class="timeline-content">
+        <h4>Scan Memory File</h4>
+        <p>Scans the current memory file line by line, tagging each section by relevance: high / compressible / deletable.</p>
+      </div>
+    </div>
+    <div class="timeline-item" data-anim>
+      <div class="timeline-dot">3</div>
+      <div class="timeline-content">
+        <h4>Execute CRUD</h4>
+        <p>Create new notes | Read &amp; keep key info | Update &amp; compress verbose sections | Delete outdated content. The original file is automatically backed up.</p>
+      </div>
+    </div>
+    <div class="timeline-item" data-anim>
+      <div class="timeline-dot">4</div>
+      <div class="timeline-content">
+        <h4>Output Refined Context</h4>
+        <p>Produces a refined memory file for the Coding Agent to use as efficient context. Trading token cost for context quality.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div style="max-width:700px;margin:0 auto;">
+    <p>Memory Agent &mdash; Dynamic, Controllable, Reversible Memory Management for AI Coding Agents</p>
+    <p style="margin-top:1.5rem;font-size:0.75rem;color:var(--text2);">CITE THIS PROJECT</p>
+    <div style="position:relative;margin-top:0.5rem;">
+      <pre id="cite-block" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:0.75rem;line-height:1.6;text-align:left;overflow-x:auto;color:var(--text2);margin:0;">@misc{memoryagent2026,
+  title   = {Memory Agent: Dynamic, Controllable, Reversible Memory Management for AI Coding Agents},
+  author  = {Shijian Ma},
+  year    = {2026},
+  url     = {https://github.com/IIIIQIIII/memory-agent}
+}</pre>
+      <button onclick="copyCite()" id="cite-btn" style="position:absolute;top:0.5rem;right:0.5rem;padding:0.3rem 0.7rem;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text2);font-family:inherit;font-size:0.7rem;cursor:pointer;transition:all 0.3s;">Copy</button>
+    </div>
+    <p style="margin-top:1.5rem;">
+      <a href="https://github.com/IIIIQIIII/memory-agent" style="color:var(--accent);text-decoration:none;">GitHub</a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/IIIIQIIII/memory-agent/blob/main/LICENSE" style="color:var(--accent);text-decoration:none;">MIT License</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+function copyCite() {
+  const text = document.getElementById('cite-block').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('cite-btn');
+    btn.textContent = 'Copied!';
+    btn.style.borderColor = 'var(--accent2)';
+    btn.style.color = 'var(--accent2)';
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.style.borderColor = 'var(--border)';
+      btn.style.color = 'var(--text2)';
+    }, 2000);
+  });
+}
+</script>
+
+<script>
+const scenarios = [
+  {
+    name: "Add Auth System",
+    before: [
+      { num: 1, text: "# Project: E-commerce API", type: "keep" },
+      { num: 2, text: "## Tech Stack: Node.js, Express, PostgreSQL", type: "keep" },
+      { num: 3, text: "## DB Schema: users, products, orders", type: "keep" },
+      { num: 4, text: "- users: id, email, password_hash, role", type: "keep" },
+      { num: 5, text: "- products: id, name, price, stock", type: "compress" },
+      { num: 6, text: "- orders: id, user_id, total, status", type: "compress" },
+      { num: 7, text: "## API Endpoints (v1 design notes...)", type: "compress" },
+      { num: 8, text: "## Bug fix log: fixed price calc (#12)", type: "delete" },
+      { num: 9, text: "## Meeting notes: discussed UI color", type: "delete" },
+      { num: 10, text: "## Auth requirements: JWT, refresh token", type: "keep" },
+      { num: 11, text: "## Deployment: Docker, AWS ECS", type: "compress" },
+      { num: 12, text: "## Old migration scripts details...", type: "delete" },
+    ],
+    after: [
+      { num: 1, text: "# Project: E-commerce API" },
+      { num: 2, text: "## Stack: Node.js, Express, PostgreSQL" },
+      { num: 3, text: "## DB: users(id,email,pwd_hash,role)" },
+      { num: 4, text: "## Auth: JWT + refresh token required" },
+      { num: 5, text: "## Related: products, orders tables" },
+      { num: 6, text: "## Deploy: Docker/AWS ECS" },
+    ],
+    log: [
+      { type: "cmd", text: "> analyzing task: \"Add Auth System\"" },
+      { type: "info", text: "[scan] 12 lines in memory file" },
+      { type: "info", text: "[relevance] auth, users schema => HIGH" },
+      { type: "info", text: "[relevance] products, orders => LOW" },
+      { type: "warn", text: "[delete] bug fix log - outdated" },
+      { type: "warn", text: "[delete] meeting notes - irrelevant" },
+      { type: "warn", text: "[delete] old migration scripts" },
+      { type: "cmd", text: "[compress] products/orders => 1 line" },
+      { type: "cmd", text: "[compress] deployment => 1 line" },
+      { type: "info", text: "[keep] auth requirements, user schema" },
+      { type: "cmd", text: "> output: 6 lines (50% reduction)" },
+    ]
+  },
+  {
+    name: "Add Rate Limiting",
+    before: [
+      { num: 1, text: "# Project: E-commerce API", type: "keep" },
+      { num: 2, text: "## Stack: Node.js, Express, Redis", type: "keep" },
+      { num: 3, text: "## API Routes: /users /products /orders", type: "keep" },
+      { num: 4, text: "## Auth: JWT middleware implemented", type: "compress" },
+      { num: 5, text: "## Express middleware chain details", type: "keep" },
+      { num: 6, text: "## Current rate: no limiting", type: "keep" },
+      { num: 7, text: "## Redis config: port 6379, db 0", type: "keep" },
+      { num: 8, text: "## UI component tree documentation", type: "delete" },
+      { num: 9, text: "## CSS theme variables list", type: "delete" },
+      { num: 10, text: "## Performance: avg 120ms response", type: "keep" },
+      { num: 11, text: "## User onboarding flow details", type: "delete" },
+      { num: 12, text: "## Error handling patterns", type: "compress" },
+    ],
+    after: [
+      { num: 1, text: "# Project: E-commerce API" },
+      { num: 2, text: "## Stack: Node.js, Express, Redis" },
+      { num: 3, text: "## Routes: /users /products /orders" },
+      { num: 4, text: "## Middleware: JWT auth (done)" },
+      { num: 5, text: "## Redis: port 6379, db 0" },
+      { num: 6, text: "## Perf: avg 120ms, no rate limit" },
+      { num: 7, text: "## Errors: standard pattern" },
+    ],
+    log: [
+      { type: "cmd", text: "> analyzing task: \"Add Rate Limiting\"" },
+      { type: "info", text: "[scan] 12 lines in memory file" },
+      { type: "info", text: "[relevance] API routes, Redis => HIGH" },
+      { type: "info", text: "[relevance] middleware chain => HIGH" },
+      { type: "warn", text: "[delete] UI components - irrelevant" },
+      { type: "warn", text: "[delete] CSS theme - irrelevant" },
+      { type: "warn", text: "[delete] onboarding flow - irrelevant" },
+      { type: "cmd", text: "[compress] auth => 1 line summary" },
+      { type: "cmd", text: "[compress] error handling => 1 line" },
+      { type: "info", text: "[keep] Redis config, performance" },
+      { type: "cmd", text: "> output: 7 lines (42% reduction)" },
+    ]
+  },
+  {
+    name: "Redesign Dashboard",
+    before: [
+      { num: 1, text: "# Project: E-commerce Admin", type: "keep" },
+      { num: 2, text: "## Stack: React, TypeScript, Tailwind", type: "keep" },
+      { num: 3, text: "## Component tree: App > Layout > ...", type: "keep" },
+      { num: 4, text: "## Current dashboard: 3 charts, table", type: "keep" },
+      { num: 5, text: "## Chart lib: Recharts v2.5", type: "keep" },
+      { num: 6, text: "## API integration details (REST)", type: "compress" },
+      { num: 7, text: "## Database migration history", type: "delete" },
+      { num: 8, text: "## Backend auth implementation", type: "delete" },
+      { num: 9, text: "## Design tokens: colors, spacing", type: "keep" },
+      { num: 10, text: "## Responsive breakpoints defined", type: "keep" },
+      { num: 11, text: "## Docker deployment config", type: "delete" },
+      { num: 12, text: "## CI/CD pipeline details", type: "delete" },
+    ],
+    after: [
+      { num: 1, text: "# Project: E-commerce Admin" },
+      { num: 2, text: "## Stack: React, TS, Tailwind" },
+      { num: 3, text: "## Components: App > Layout > ..." },
+      { num: 4, text: "## Dashboard: 3 charts + table" },
+      { num: 5, text: "## Charts: Recharts v2.5" },
+      { num: 6, text: "## Design: tokens, breakpoints" },
+      { num: 7, text: "## API: REST endpoints available" },
+    ],
+    log: [
+      { type: "cmd", text: "> analyzing task: \"Redesign Dashboard\"" },
+      { type: "info", text: "[scan] 12 lines in memory file" },
+      { type: "info", text: "[relevance] components, UI => HIGH" },
+      { type: "info", text: "[relevance] design tokens => HIGH" },
+      { type: "warn", text: "[delete] DB migrations - irrelevant" },
+      { type: "warn", text: "[delete] backend auth - irrelevant" },
+      { type: "warn", text: "[delete] Docker config - irrelevant" },
+      { type: "warn", text: "[delete] CI/CD pipeline - irrelevant" },
+      { type: "cmd", text: "[compress] API details => 1 line" },
+      { type: "info", text: "[keep] components, charts, design" },
+      { type: "cmd", text: "> output: 7 lines (42% reduction)" },
+    ]
+  }
+];
+
+let currentScenario = 0;
+
+function renderMemoryLines(container, lines, withType) {
+  container.innerHTML = '';
+  lines.forEach((line, i) => {
+    const div = document.createElement('div');
+    div.className = `memory-line ${withType ? line.type : 'neutral'}`;
+    div.style.opacity = '0';
+    div.style.transform = 'translateX(-10px)';
+    div.innerHTML = `<span class="line-num">${line.num}</span><span>${line.text}</span>`;
+    container.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = '1';
+      div.style.transform = 'translateX(0)';
+    }, i * 80);
+  });
+}
+
+function renderLog(logLines) {
+  const container = document.getElementById('agent-log');
+  container.innerHTML = '';
+  logLines.forEach((line, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML = `<span class="${line.type}">${line.text}</span>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }, i * 200);
+  });
+}
+
+function loadScenario(idx) {
+  currentScenario = idx;
+  const s = scenarios[idx];
+
+  document.querySelectorAll('.demo-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+
+  const beforeContainer = document.getElementById('memory-before');
+  const afterContainer = document.getElementById('memory-after');
+
+  renderMemoryLines(beforeContainer, s.before, true);
+
+  afterContainer.innerHTML = '';
+  document.getElementById('agent-log').innerHTML = '';
+
+  const keepCount = s.before.filter(l => l.type === 'keep').length;
+  const compressCount = s.before.filter(l => l.type === 'compress').length;
+  const deleteCount = s.before.filter(l => l.type === 'delete').length;
+
+  document.getElementById('stat-before').textContent = s.before.length;
+  document.getElementById('stat-keep').textContent = keepCount;
+  document.getElementById('stat-compress').textContent = compressCount;
+  document.getElementById('stat-delete').textContent = deleteCount;
+
+  setTimeout(() => {
+    renderLog(s.log);
+  }, s.before.length * 80 + 300);
+
+  setTimeout(() => {
+    renderMemoryLines(afterContainer, s.after, false);
+    document.getElementById('stat-after').textContent = s.after.length;
+    const pct = Math.round((1 - s.after.length / s.before.length) * 100);
+    document.getElementById('stat-saved').textContent = pct + '%';
+  }, s.before.length * 80 + s.log.length * 200 + 500);
+}
+
+// Context bar animation
+function animateContextBar() {
+  const bar = document.getElementById('ctx-bar');
+  const pct = document.getElementById('ctx-pct');
+  let val = 0;
+  const interval = setInterval(() => {
+    val += 1;
+    bar.style.width = val + '%';
+    pct.textContent = val + '%';
+    if (val >= 92) clearInterval(interval);
+  }, 40);
+}
+
+// Timeline animation on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.timeline-item').forEach(item => {
+  observer.observe(item);
+});
+
+// Context bar trigger
+const ctxObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateContextBar();
+      ctxObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+ctxObserver.observe(document.getElementById('ctx-bar'));
+
+// Smooth scroll for nav links
+document.querySelectorAll('.navbar-links a[href^="#"]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// Init
+loadScenario(0);
+</script>
+
+</body>
+</html>
